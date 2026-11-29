@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menú El Asadero</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  .slide { position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+           background: #000 no-repeat center center; background-size: contain;
+           opacity: 0; transition: opacity 1s ease-in-out; }
+  .slide.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="slide" id="a"></div>
+<div class="slide" id="b"></div>
+<script>
+/*
+  Menú rotativo de El Asadero.
+  - Cambia de imagen cada 20 segundos (SEGUNDOS abajo).
+  - Cada tele puede empezar en una página distinta:
+      /?tv=1  /?tv=2  /?tv=3  /?tv=4
+    (sin ?tv= empieza en la página 1).
+  - Cada 30 minutos recarga sola para tomar los cambios del menú.
+*/
+var IMAGENES = ["menu1.jpg", "menu2.jpg", "menu3.jpg", "menu4.jpg"];
+var SEGUNDOS = 20;
+var RECARGAR_MIN = 30;
+
+var version = String(Math.floor(new Date().getTime() / (RECARGAR_MIN * 60000)));
+var m = /[?&]tv=(\d+)/.exec(window.location.search);
+var i = m ? (parseInt(m[1], 10) - 1) : 0;
+if (isNaN(i) || i < 0) { i = 0; }
+i = i % IMAGENES.length;
+
+var capas = [document.getElementById("a"), document.getElementById("b")];
+var activa = 0;
+
+function url(n) { return IMAGENES[n] + "?v=" + version; }
+
+function mostrar(n) {
+  var sig = 1 - activa;
+  capas[sig].style.backgroundImage = "url('" + url(n) + "')";
+  capas[sig].className = "slide on";
+  capas[activa].className = "slide";
+  activa = sig;
+  // precarga la siguiente
+  var pre = new Image();
+  pre.src = url((n + 1) % IMAGENES.length);
+}
+
+mostrar(i);
+setInterval(function () {
+  i = (i + 1) % IMAGENES.length;
+  mostrar(i);
+}, SEGUNDOS * 1000);
+
+setTimeout(function () { window.location.reload(); }, RECARGAR_MIN * 60000);
+
+// Intenta mantener la pantalla encendida (si la tele lo permite)
+try {
+  if (navigator.wakeLock) { navigator.wakeLock.request("screen"); }
+} catch (e) {}
+</script>
+</body>
+</html>
