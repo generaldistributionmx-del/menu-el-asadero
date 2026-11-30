@@ -30,9 +30,16 @@ var RECARGAR_MIN = 30;
 
 var version = String(Math.floor(new Date().getTime() / (RECARGAR_MIN * 60000)));
 var m = /[?&]tv=(\d+)/.exec(window.location.search);
-var i = m ? (parseInt(m[1], 10) - 1) : 0;
-if (isNaN(i) || i < 0) { i = 0; }
-i = i % IMAGENES.length;
+var desfase = m ? (parseInt(m[1], 10) - 1) : 0;
+if (isNaN(desfase) || desfase < 0) { desfase = 0; }
+desfase = desfase % IMAGENES.length;
+
+// Todas las teles siguen el reloj: cada tele va desfasada una página,
+// así nunca coinciden y cambian todas al mismo tiempo.
+function indiceActual() {
+  var tramo = Math.floor(new Date().getTime() / (SEGUNDOS * 1000));
+  return (tramo + desfase) % IMAGENES.length;
+}
 
 var capas = [document.getElementById("a"), document.getElementById("b")];
 var activa = 0;
@@ -50,11 +57,13 @@ function mostrar(n) {
   pre.src = url((n + 1) % IMAGENES.length);
 }
 
-mostrar(i);
-setInterval(function () {
-  i = (i + 1) % IMAGENES.length;
-  mostrar(i);
-}, SEGUNDOS * 1000);
+function ciclo() {
+  mostrar(indiceActual());
+  var ms = SEGUNDOS * 1000;
+  var espera = ms - (new Date().getTime() % ms) + 50;
+  setTimeout(ciclo, espera);
+}
+ciclo();
 
 setTimeout(function () { window.location.reload(); }, RECARGAR_MIN * 60000);
 
