@@ -67,6 +67,32 @@ ciclo();
 
 setTimeout(function () { window.location.reload(); }, RECARGAR_MIN * 60000);
 
+// Versión del código. Cada 3 minutos pregunta si hay una versión nueva
+// (sin usar la memoria guardada) y, si la hay, recarga sola.
+var VERSION = "3";
+function buscarCambios() {
+  try {
+    var x = new XMLHttpRequest();
+    x.open("GET", "version.txt?t=" + new Date().getTime(), true);
+    x.onreadystatechange = function () {
+      if (x.readyState === 4 && x.status === 200) {
+        var v = x.responseText.replace(/\s+/g, "");
+        if (v && v !== VERSION) { window.location.reload(true); }
+      }
+    };
+    x.send();
+  } catch (e) {}
+}
+setInterval(buscarCambios, 3 * 60000);
+
+// Modo diagnóstico: agrega &debug=1 a la dirección para ver el número de tele y la versión.
+if (/[?&]debug=1/.test(window.location.search)) {
+  var d = document.createElement("div");
+  d.style.cssText = "position:fixed;right:10px;bottom:10px;z-index:9;color:#fff;background:rgba(0,0,0,.6);font:24px sans-serif;padding:6px 12px;";
+  d.innerHTML = "TV " + (desfase + 1) + " &middot; v" + VERSION;
+  document.body.appendChild(d);
+}
+
 // Intenta mantener la pantalla encendida (si la tele lo permite)
 try {
   if (navigator.wakeLock) { navigator.wakeLock.request("screen"); }
