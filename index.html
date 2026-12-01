@@ -69,7 +69,7 @@ setTimeout(function () { window.location.reload(); }, RECARGAR_MIN * 60000);
 
 // Versión del código. Cada 3 minutos pregunta si hay una versión nueva
 // (sin usar la memoria guardada) y, si la hay, recarga sola.
-var VERSION = "3";
+var VERSION = "4";
 function buscarCambios() {
   try {
     var x = new XMLHttpRequest();
@@ -97,6 +97,21 @@ if (/[?&]debug=1/.test(window.location.search)) {
 try {
   if (navigator.wakeLock) { navigator.wakeLock.request("screen"); }
 } catch (e) {}
+</script>
+<!-- No dejar que la tele se duerma ni ponga su protector de pantalla (con comerciales) mientras enseña el menú -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/nosleep/0.12.0/NoSleep.min.js"></script>
+<script>
+(function () {
+  try {
+    var ns = new NoSleep();
+    function despierta() { try { var p = ns.enable(); if (p && p["catch"]) { p["catch"](function () {}); } } catch (e) {} }
+    despierta();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) { despierta(); } });
+    document.addEventListener("click", despierta);
+    document.addEventListener("keydown", despierta);
+    setInterval(despierta, 5 * 60 * 1000);
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>
